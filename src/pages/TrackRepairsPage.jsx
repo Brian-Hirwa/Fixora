@@ -10,7 +10,8 @@ import {
   AlertCircle,
   PlusCircle,
   ChevronRight,
-  Filter
+  Filter,
+  Copy
 } from 'lucide-react';
 import { useMaintenance } from '../context/MaintenanceContext';
 import StatusBadge from '../components/StatusBadge';
@@ -18,10 +19,21 @@ import PriorityBadge from '../components/PriorityBadge';
 import { CATEGORIES } from '../data/initialData';
 
 export default function TrackRepairsPage({ setActivePage }) {
-  const { requests, setSelectedRequest } = useMaintenance();
+  const { requests, setSelectedRequest, showToast } = useMaintenance();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedStatus, setSelectedStatus] = useState('ALL');
+
+  const copyTicketId = async (event, id) => {
+    event.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(id);
+      showToast(`Ticket ID ${id} copied to clipboard.`, 'success');
+    } catch (error) {
+      console.error('Could not copy ticket ID to clipboard', error);
+      showToast('Could not copy ticket ID. Check clipboard permissions and try again.', 'warning');
+    }
+  };
 
   const filtered = requests.filter(req => {
     if (selectedCategory !== 'ALL' && req.category !== selectedCategory) return false;
@@ -152,14 +164,35 @@ export default function TrackRepairsPage({ setActivePage }) {
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                    <span style={{
-                      fontFamily: 'monospace',
-                      fontWeight: 700,
-                      color: 'var(--color-accent)',
-                      fontSize: '0.85rem'
-                    }}>
-                      {req.id}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <span style={{
+                        fontFamily: 'monospace',
+                        fontWeight: 700,
+                        color: 'var(--color-accent)',
+                        fontSize: '0.85rem'
+                      }}>
+                        {req.id}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Copy ticket ID ${req.id}`}
+                        title="Copy ticket ID"
+                        onClick={(event) => copyTicketId(event, req.id)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '0.25rem',
+                          color: 'var(--color-text-muted)',
+                          background: 'transparent',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Copy size={14} />
+                      </button>
+                    </div>
                     <StatusBadge status={req.status} />
                   </div>
 
