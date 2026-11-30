@@ -2,18 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CampusFix API",
-    "version": "1.0.0",
-    "description": "The CampusFix maintenance API: report a fault, keep a register of assets and spare-part\nstock, assign technicians, and track every repair through to verified completion.\n\n## Authenticating\n\nEvery endpoint except `/api/health` needs a bearer token:\n\n```\nAuthorization: Bearer <supabase access token>\n```\n\nTokens come from Supabase Auth. The API verifies the HS256 signature against the project's\nJWT secret locally - there is no call out to Supabase on the request path - and then loads\nthe caller's row from the `profiles` table. **The role that decides what you may do comes\nfrom that row, never from a claim in the token.**\n\nFor local development, `npm run token -- --role admin` mints a valid token signed with the\nsame secret, so the API and its test suite run with no Supabase project at all.\n\n## Conventions\n\n- **Lists** return `{ data, meta }`, where `meta` carries `page`, `limit`, `total` and\n  `totalPages`. `limit` defaults to 20 and is capped at 100.\n- **Single resources** return the object itself, unwrapped.\n- **Errors** always have the same shape:\n  `{ \"error\": { \"code\", \"message\", \"details?\" } }`. The `code` is stable and\n  machine-readable; the `message` is safe to show a user.\n- **Timestamps** are ISO 8601 UTC. Plain dates (purchase, warranty, service) are `YYYY-MM-DD`.\n\n## The repair workflow\n\n```\nSubmitted -> Assigned -> In Progress -> Completed -> Verified\n                              ^   |\n                              |   v\n                        Awaiting Parts\n```\n\nOnly those transitions are legal; anything else returns `409 INVALID_TRANSITION` and tells\nyou what is allowed from the current status. Technicians may only move repairs assigned to\nthem, and only an administrator can mark one `Verified` - signing off your own work is not\na check.\n\nEvery mutation appends an entry to the repair's activity trail, in the same transaction as\nthe change, so the history cannot disagree with the record.",
-    "license": {
-      "name": "For coursework and internal school use"
-    }
+    "version": "1.0.0"
   },
-  "servers": [
-    {
-      "url": "/",
-      "description": "This server"
-    }
-  ],
   "tags": [
     {
       "name": "Health",

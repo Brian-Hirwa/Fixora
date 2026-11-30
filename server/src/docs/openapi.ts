@@ -21,7 +21,6 @@ import { documentedErrors, toOpenApiPath, type RouteDef } from '../routes/types.
 
 export interface OpenApiOptions {
   version?: string
-  servers?: { url: string; description?: string }[]
 }
 
 type JsonSchema = Record<string, unknown>
@@ -200,13 +199,10 @@ export function buildOpenApiDocument(routes: RouteDef[], options: OpenApiOptions
     info: {
       title: 'CampusFix API',
       version: options.version ?? '1.0.0',
-      description: DESCRIPTION,
-      license: { name: 'For coursework and internal school use' },
     },
-    // A relative server URL means "wherever this document was served from", so
-    // Try it out in the Swagger UI calls the running API rather than a host
-    // and port baked in at build time.
-    servers: options.servers ?? [{ url: '/', description: 'This server' }],
+    // No `servers` block: the Swagger UI then resolves Try it out against
+    // whatever origin served this document, which is what we want, and the
+    // server picker disappears from the page.
     tags: [...usedTags].map((name) => ({
       name,
       ...(TAG_DESCRIPTIONS[name] ? { description: TAG_DESCRIPTIONS[name] } : {}),
@@ -246,50 +242,3 @@ function capitalise(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-const DESCRIPTION = `
-The CampusFix maintenance API: report a fault, keep a register of assets and spare-part
-stock, assign technicians, and track every repair through to verified completion.
-
-## Authenticating
-
-Every endpoint except \`/api/health\` needs a bearer token:
-
-\`\`\`
-Authorization: Bearer <supabase access token>
-\`\`\`
-
-Tokens come from Supabase Auth. The API verifies the HS256 signature against the project's
-JWT secret locally - there is no call out to Supabase on the request path - and then loads
-the caller's row from the \`profiles\` table. **The role that decides what you may do comes
-from that row, never from a claim in the token.**
-
-For local development, \`npm run token -- --role admin\` mints a valid token signed with the
-same secret, so the API and its test suite run with no Supabase project at all.
-
-## Conventions
-
-- **Lists** return \`{ data, meta }\`, where \`meta\` carries \`page\`, \`limit\`, \`total\` and
-  \`totalPages\`. \`limit\` defaults to 20 and is capped at 100.
-- **Single resources** return the object itself, unwrapped.
-- **Errors** always have the same shape:
-  \`{ "error": { "code", "message", "details?" } }\`. The \`code\` is stable and
-  machine-readable; the \`message\` is safe to show a user.
-- **Timestamps** are ISO 8601 UTC. Plain dates (purchase, warranty, service) are \`YYYY-MM-DD\`.
-
-## The repair workflow
-
-\`\`\`
-Submitted -> Assigned -> In Progress -> Completed -> Verified
-                              ^   |
-                              |   v
-                        Awaiting Parts
-\`\`\`
-
-Only those transitions are legal; anything else returns \`409 INVALID_TRANSITION\` and tells
-you what is allowed from the current status. Technicians may only move repairs assigned to
-them, and only an administrator can mark one \`Verified\` - signing off your own work is not
-a check.
-
-Every mutation appends an entry to the repair's activity trail, in the same transaction as
-the change, so the history cannot disagree with the record.
-`.trim()
