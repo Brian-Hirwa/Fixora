@@ -1,0 +1,13 @@
+{
+  // Production build: src only, so `dist/index.js` is the entry point rather
+  // than `dist/src/index.js`. The root tsconfig covers scripts and tests too,
+  // because those still need type-checking - they just must not be shipped.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["dist", "node_modules", "tests", "scripts"]
+}

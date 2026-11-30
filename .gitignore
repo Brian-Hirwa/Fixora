@@ -18,3 +18,16 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .fleet
+
+# --- CampusFix (client / server / supabase) ---
+
+# environment files (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# build output
+build/
+
+# supabase local temp
+supabase/.temp/
